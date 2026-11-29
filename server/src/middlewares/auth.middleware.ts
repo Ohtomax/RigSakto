@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { Role, AuthRequest } from '@/middlewares/auth.types.js';
 import { auth } from '../../config/firebase.ts';
+import { Auth } from 'firebase-admin/auth';
 
 
 export const verifyFirebaseToken = async(req: AuthRequest, res: Response, next: NextFunction) => {
@@ -29,4 +30,10 @@ export const verifyAdmin = async(req: AuthRequest, res: Response, next: NextFunc
     next();
 }
 
-export const verify
+
+export const verifyAdminOrStaff = async(req: AuthRequest, res: Response, next: NextFunction ) => {
+    if(req.user?.staff !== true || req.user?.admim !== true){
+         res.status(403).send({ error: "Unauthorized, Admin or Staff access only!"});
+        return;
+    }
+}
