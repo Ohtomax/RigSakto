@@ -1,6 +1,7 @@
 import { prisma } from '../../config/db.js';
-import type {Prisma} from '@/generated/prisma/client.js';
-import {role} from '@/generated/prisma/enums.js';
+import type {Prisma, Users} from '@/generated/prisma/client.js';
+
+export type UpdateUserInfo = Partial<Pick<Users, 'name' | 'email' | 'number'>>
 
 export const registerUser = async(data: Prisma.UsersCreateInput): Promise<Prisma.UsersCreateInput> => {
     return prisma.users.create({
@@ -8,14 +9,14 @@ export const registerUser = async(data: Prisma.UsersCreateInput): Promise<Prisma
     })
 }
 
-export const updateUserInfo = async(uid: string, data: Omit<Prisma.UsersUpdateInput, 'firebase_uid'> ): Promise<Prisma.UsersUpdateInput> => {
+export const updateUserInfo = async(uid: string, data: UpdateUserInfo): Promise<UpdateUserInfo> => {
     return prisma.users.update({
         where: {firebase_uid: uid},
         data
     })
 }
 
-export const restricUser = async(uid: string) => {
+export const restrictUser = async(uid: string) => {
     return prisma.users.update({
         where: {firebase_uid: uid},
         data: {restricted: true}     
@@ -28,9 +29,16 @@ export const findUserByUid = async(uid: string) =>{
     })
 }
 
-export const findAllUser = async() => {
+export const findAllUsers = async() => {
     return prisma.users.findMany({
         orderBy: {name: 'asc'},
     })
 }
 
+
+export const findEmailUser = async(email: string) => {
+    return prisma.users.findFirst({
+        where: {email}
+    })
+}
+ 
