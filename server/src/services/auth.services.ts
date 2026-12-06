@@ -19,15 +19,14 @@ export const registerUser = async(data: Prisma.UsersCreateInput, pass: string): 
 
     let userRecord = null;
 
-
+    userRecord = await auth.createUser({
+        email: normalizedEmail,
+        password: pass,
+        phoneNumber: data.number,
+        displayName: data.name
+    });
+    
     try{
-        userRecord = await auth.createUser({
-            email: normalizedEmail,
-            password: pass,
-            phoneNumber: data.number,
-            displayName: data.name
-        });
-
         await AuthRepository.registerUser({
             firebase_uid: userRecord.uid,
             name: data.name,
@@ -36,16 +35,34 @@ export const registerUser = async(data: Prisma.UsersCreateInput, pass: string): 
             role: role.USERS
         });
 
-        return {
-           firebase_uid: userRecord.uid,
-           name: data.name,
-           email: data.email,
-           number: data.number,
-           role: role.USERS
+    }catch(error){
+        if(
+            error instanceof Prisma.PrismaClientKnownRequestError 
+            &&
+            error.code === 'P2002'
+        ){
+            try{
+                await auth.deleteUser(userRecord.uid);
+            }catch(error){
+                console.error('Firebase registration rollback failed', { userRecord });
+            }  
+
+            throw error;
         }
 
-    }catch(error){
-        throw error;
+        const savedUser = await AuthRepository.findUserByUid(userRecord.uid).catch(() => null);
+
+        if(savedUser){
+            console.error('PostgreSQL registration could not be confirmed');
+        }
+    }
+
+    return {
+        firebase_uid: userRecord.uid,
+        name: data.name,
+        email: data.email,
+        number: data.number,
+        role: role.USERS
     }
 }
 
