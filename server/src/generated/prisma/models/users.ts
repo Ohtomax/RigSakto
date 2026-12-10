@@ -228,11 +228,11 @@ export type UsersOrderByWithRelationInput = {
 export type UsersWhereUniqueInput = Prisma.AtLeast<{
   firebase_uid?: string
   email?: string
+  number?: string
   AND?: Prisma.UsersWhereInput | Prisma.UsersWhereInput[]
   OR?: Prisma.UsersWhereInput[]
   NOT?: Prisma.UsersWhereInput | Prisma.UsersWhereInput[]
   name?: Prisma.StringFilter<"Users"> | string
-  number?: Prisma.StringFilter<"Users"> | string
   createdAt?: Prisma.DateTimeFilter<"Users"> | Date | string
   role?: Prisma.EnumroleFilter<"Users"> | $Enums.role
   restricted?: Prisma.BoolFilter<"Users"> | boolean
@@ -240,7 +240,7 @@ export type UsersWhereUniqueInput = Prisma.AtLeast<{
   carts?: Prisma.CartListRelationFilter
   orders?: Prisma.OrderListRelationFilter
   aiBuilds?: Prisma.AiBuildListRelationFilter
-}, "firebase_uid" | "email">
+}, "firebase_uid" | "email" | "number">
 
 export type UsersOrderByWithAggregationInput = {
   firebase_uid?: Prisma.SortOrder
