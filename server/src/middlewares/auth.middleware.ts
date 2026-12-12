@@ -32,8 +32,10 @@ export const verifyAdmin = async(req: AuthRequest, res: Response, next: NextFunc
 
 
 export const verifyAdminOrStaff = async(req: AuthRequest, res: Response, next: NextFunction ) => {
-    if(req.user?.staff !== true || req.user?.admim !== true){
+    if(req.user?.staff !== true || req.user?.admin !== true){
          res.status(403).send({ error: "Unauthorized, Admin or Staff access only!"});
         return;
     }
+    
+    next();
 }
