@@ -8,8 +8,13 @@ import { role } from '@/generated/prisma/enums.js';
 import { UpdateUserInfo } from '@/repositories/auth.repository.js';
 import * as Mailer from '@/utils/Mailer/mailer.js';
 
+type RegisterUserInput = Pick<
+    Prisma.UsersCreateInput,
+    'name' | 'email' | 'number'
+>;
 
-export const registerUser = async (data: Prisma.UsersCreateInput, pass: string): Promise<Prisma.UsersCreateInput> => {
+
+export const registerUser = async (data: RegisterUserInput, pass: string): Promise<Prisma.UsersCreateInput> => {
 
     const normalizedEmail = data.email.trim().toLowerCase();
 
