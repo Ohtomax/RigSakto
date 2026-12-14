@@ -2,11 +2,11 @@ import { Response, Request, NextFunction } from 'express';
 import { Role, AuthRequest } from '@/middlewares/auth.types.js';
 import { verifyAdminOrStaff } from '@/middlewares/auth.middleware.js';
 
-export const isOwner = async (paramName: string = 'firebase_uid') => {
+export const isOwner = (paramName: string = 'firebase_uid') => {
     return async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
         const loggedUID = req.user?.uid;
         if (!loggedUID) {
-            res.status(401).json({ messag.e: 'Unauthorized'});
+            res.status(401).json({ message: 'Unauthorized' });
             return;
         }
 

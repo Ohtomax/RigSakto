@@ -142,17 +142,21 @@ export const restrictUser = async (uid: string) => {
 
 
 export const findUserUid = async (uid: string) => {
-    await AuthRepository.findUserByUid(uid);
+    const result = await AuthRepository.findUserByUid(uid);
+    
+    return result;
 }
 
 
 export const findAllUser = async () => {
-    await AuthRepository.findAllUsers();
+    const result = await AuthRepository.findAllUsers();
+    
+    return result;
 }
 
 export const forgetPassword = async (email: string) => {
     try {
-        const user = AuthRepository.findEmailUser(email);
+        const user = await AuthRepository.findEmailUser(email);
 
         if (!user) {
             throw new ServiceError("USER_NOT_FOUND_FAILED_TO_SEND_FORGET_PASSWORD", 'User not found, please input an existing user email');
