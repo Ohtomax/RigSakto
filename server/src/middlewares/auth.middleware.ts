@@ -24,11 +24,33 @@ export const verifyFirebaseToken = async (req: AuthRequest, res: Response, next:
 
 
 export const verifyAdmin = async (req: AuthRequest, res: Response, next: NextFunction) => {
-    if (req.user?.admin !== true) {
-        res.status(403).send({ error: "Unauthorized, Admin access only!" });
+
+    const user = req.user;
+
+    if (!user?.uid) {
+        res.status(404).send({ error: "User not found!" });
         return;
     }
-    next();
+
+    try {
+        const userUID = await prisma.users.findFirst({
+            where: { firebase_uid: user.uid }
+        });
+
+        if (!userUID) {
+            res.status(404).send({ error: "User not found!" });
+            return;
+        }
+
+        if (user.admin !== true && userUID.role !== "ADMIN") {
+            res.status(403).send({ error: "Unauthorized, Admin access only!" });
+            return;
+        }
+
+    } catch (error) {
+        next(error);
+        return
+    }
 }
 
 
